@@ -13,6 +13,7 @@ O sistema permite utilizar diferentes informações disponíveis sem precisar es
 * Cálculo de faltas possíveis considerando as aulas já dadas.
 * Cálculo do máximo de faltas permitido durante toda a disciplina.
 * Cálculo das faltas restantes.
+* Cálculo de quantas aulas seguidas assistir para voltar ao limite.
 * Cálculo das aulas restantes quando as aulas dadas e totais são informadas.
 * Resultado adaptado aos dados fornecidos.
 * Validação dos valores informados.
@@ -62,7 +63,10 @@ $$
 \frac{8}{40} \cdot 100 = 20\%
 $$
 
-E calcula quantas novas faltas podem ser adicionadas sem ultrapassar o limite considerando as aulas já dadas.
+E mostra em destaque quantas das próximas aulas podem ser perdidas sem ultrapassar o limite
+(neste exemplo, 2). Se o limite já foi ultrapassado, mostra quantas aulas seguidas é preciso
+assistir para voltar a ele. Esse modo atende disciplinas em que o professor não informa o
+total de aulas previstas.
 
 ### Apenas aulas totais
 
@@ -113,13 +117,15 @@ Faltas restantes: 12
 Aulas restantes: 40
 ```
 
-Quando os dois campos são preenchidos, o resultado exibe simultaneamente:
+Quando os dois campos são preenchidos, o resultado destaca duas respostas:
 
-* a porcentagem atual e a margem para novas faltas com base nas aulas dadas;
-* o máximo de faltas, as faltas restantes e as aulas restantes com base nas aulas totais.
+* **até o fim da disciplina**: quantas faltas ainda cabem no total de aulas previstas;
+* **pelas aulas já dadas**: quantas das próximas aulas podem ser perdidas agora.
 
-Assim, as duas formas de cálculo ficam disponíveis no mesmo resumo, inclusive quando
-a porcentagem atual já ultrapassou o limite.
+O total de aulas define a situação geral. Se a porcentagem atual está acima do limite, mas o
+máximo da disciplina ainda não foi atingido, o resultado avisa que dá para recuperar. Nenhuma
+das duas margens passa da quantidade de aulas restantes. Os demais números ficam em
+"Ver detalhes do cálculo".
 
 ## Cálculos
 
@@ -161,10 +167,25 @@ $$
 \frac{\text{aulas dadas} - 4 \cdot \text{faltas}}{3}
 $$
 
+### Aulas para voltar ao limite
+
+Quando a porcentagem atual está acima do limite L:
+
+$$
+\frac{\text{faltas}}{L} - \text{aulas dadas}
+$$
+
+O resultado é arredondado para cima.
+
+Para evitar erros de arredondamento com decimais, o código faz essas contas com o limite em
+centésimos de porcentagem (25% = 2500).
+
 ## Validações
 
 O sistema impede:
 
+* campos obrigatórios vazios;
+* quantidades de aulas ou faltas que não sejam números inteiros;
 * faltas negativas;
 * quantidade de aulas dadas igual ou menor que zero;
 * quantidade de aulas totais igual ou menor que zero;
@@ -173,6 +194,7 @@ O sistema impede:
 * aulas dadas maiores que aulas totais;
 * limite de faltas menor que 0%;
 * limite de faltas maior que 100%;
+* limite de faltas com mais de duas casas decimais;
 * ausência simultânea de aulas dadas e aulas totais.
 
 ## Tecnologias
