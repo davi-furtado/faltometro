@@ -10,6 +10,7 @@
     "check": "biome check ."
   },
   "dependencies": {
+    "@fontsource-variable/roboto": "^6.0.0",
     "bootstrap": "^5.3.8"
   },
   "devDependencies": {

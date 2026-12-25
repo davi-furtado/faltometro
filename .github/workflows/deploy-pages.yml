@@ -48,6 +48,7 @@ jobs:
           cp -R src/. _site/src/
           test -f _site/src/css/bootstrap.min.css
           test -f _site/src/js/bootstrap.bundle.min.js
+          test -f _site/src/fonts/roboto-latin-wght-normal.woff2
           find _site/src -type f -print
 
       - name: Remove dependencies from artifact

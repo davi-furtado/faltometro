@@ -119,11 +119,11 @@ function mostrarResultado(tipo, titulo, conteudo) {
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
       <div>
         <span class="resultado-rotulo">Resumo da frequência</span>
-        <h2 class="h5 mb-0 mt-1">${titulo}</h2>
+        <h2 class="resultado-titulo">${titulo}</h2>
       </div>
       <span class="resultado-selo">${selos[tipo]}</span>
     </div>
-    <div class="quadros row g-3">
+    <div class="quadros">
       ${conteudo}
     </div>
   `
@@ -131,11 +131,9 @@ function mostrarResultado(tipo, titulo, conteudo) {
 
 function criarMetrica(rotulo, valor, destaque = false) {
   return `
-    <div class="col-6">
-      <div class="metrica${destaque ? ' metrica-destaque' : ''}">
-        <span class="metrica-rotulo">${rotulo}</span>
-        <strong class="metrica-valor">${valor}</strong>
-      </div>
+    <div class="metrica${destaque ? ' metrica-destaque' : ''}">
+      <span class="metrica-rotulo">${rotulo}</span>
+      <strong class="metrica-valor">${valor}</strong>
     </div>
   `
 }
@@ -153,11 +151,11 @@ function definirTom(usado, maximo) {
   return 'sucesso'
 }
 
-function criarBarra(usoDoLimite, tom, legenda) {
+function criarBarra(usoDoLimite, legenda) {
   const largura = Math.min(100, Math.max(0, usoDoLimite))
   return `
     <div
-      class="barra barra-${tom}"
+      class="barra"
       role="progressbar"
       aria-label="Parcela do limite de faltas já utilizada"
       aria-valuemin="0"
@@ -201,7 +199,7 @@ formulario.addEventListener('submit', (event) => {
     mostrarResultado(
       'erro',
       'Dados inválidos',
-      `<section class="quadro quadro-erro col-md-12">
+      `<section class="quadro quadro-erro">
          <p class="resultado-erro-msg mb-2">${erro.mensagem}</p>
          <p class="resultado-texto mt-0 mb-0">Revise os campos informados e tente novamente.</p>
        </section>`
@@ -223,15 +221,15 @@ formulario.addEventListener('submit', (event) => {
     const usoDoLimite = calcularUsoDoLimite(porcentagemAtual, maxFaltas)
     const tomDadas = definirTom(porcentagemAtual, maxFaltas)
     conteudo += `
-      <section class="quadro quadro-${tomDadas} col-md-6">
-        <h3 class="secao-titulo">Considerando as aulas dadas</h3>
-        <div class="row g-3">
+      <section class="quadro quadro-${tomDadas}">
+        <h3 class="quadro-titulo">Considerando as aulas dadas</h3>
+        <div class="metricas">
           ${criarMetrica('Faltas atuais', formatarNumero(faltadas, 0))}
           ${criarMetrica('Aulas dadas', formatarNumero(dadas, 0))}
           ${criarMetrica('Frequência de faltas', `${formatarNumero(porcentagemAtual)}%`, true)}
           ${criarMetrica('Limite permitido', `${formatarNumero(maxFaltas)}%`)}
         </div>
-        ${criarBarra(usoDoLimite, tomDadas, `${formatarNumero(usoDoLimite, 0)}% do limite de faltas utilizado`)}
+        ${criarBarra(usoDoLimite, `${formatarNumero(usoDoLimite, 0)}% do limite de faltas utilizado`)}
     `
     if (limiteUltrapassado) {
       conteudo += `
@@ -270,15 +268,15 @@ formulario.addEventListener('submit', (event) => {
     const usoDasFaltas = calcularUsoDoLimite(faltadas, maximoDeFaltas)
     const tomTotais = definirTom(faltadas, maximoDeFaltas)
     conteudo += `
-      <section class="quadro quadro-${tomTotais} col-md-6">
-        <h3 class="secao-titulo">Considerando as aulas totais</h3>
-        <div class="row g-3">
+      <section class="quadro quadro-${tomTotais}">
+        <h3 class="quadro-titulo">Considerando as aulas totais</h3>
+        <div class="metricas">
           ${criarMetrica('Aulas totais', formatarNumero(totais, 0))}
           ${criarMetrica('Máximo de faltas', formatarNumero(maximoDeFaltas, 0))}
           ${criarMetrica('Faltas restantes', formatarNumero(faltasRestantes, 0), true)}
           ${Number.isFinite(aulasRestantes) ? criarMetrica('Aulas restantes', formatarNumero(aulasRestantes, 0)) : ''}
         </div>
-        ${criarBarra(usoDasFaltas, tomTotais, `${formatarNumero(faltadas, 0)} de ${formatarNumero(maximoDeFaltas, 0)} faltas permitidas utilizadas`)}
+        ${criarBarra(usoDasFaltas, `${formatarNumero(faltadas, 0)} de ${formatarNumero(maximoDeFaltas, 0)} faltas permitidas utilizadas`)}
     `
     if (Number.isFinite(aulasRestantes)) {
       let mensagemAulasRestantes
@@ -328,4 +326,20 @@ formulario.addEventListener('submit', (event) => {
       aplicarValidacao(validarDados(faltadas, dadas, totais, maxFaltas))
     }
   })
+})
+
+/*
+ * Efeito de ondulação (ripple) do Material Design.
+ */
+const botaoCalcular = document.querySelector('.btn-calcular')
+
+botaoCalcular.addEventListener('pointerdown', (event) => {
+  const { left, top, width, height } = botaoCalcular.getBoundingClientRect()
+  const ondulacao = document.createElement('span')
+  ondulacao.className = 'ondulacao'
+  ondulacao.style.width = `${2 * Math.hypot(width, height)}px`
+  ondulacao.style.left = `${event.clientX - left}px`
+  ondulacao.style.top = `${event.clientY - top}px`
+  ondulacao.addEventListener('animationend', () => ondulacao.remove())
+  botaoCalcular.append(ondulacao)
 })

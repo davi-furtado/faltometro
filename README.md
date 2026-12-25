@@ -17,7 +17,7 @@ O sistema permite utilizar diferentes informações disponíveis sem precisar es
 * Resultado adaptado aos dados fornecidos.
 * Validação dos valores informados.
 * Interface responsiva em modo escuro.
-* Interface construída com Bootstrap.
+* Interface no estilo Material Design 3, construída com CSS próprio sobre o Bootstrap.
 * Validação do formulário com JavaScript e classes Bootstrap.
 
 ## Como usar
@@ -181,7 +181,7 @@ O sistema impede:
 * CSS3
 * JavaScript
 
-O Bootstrap é baixado como dependência durante o deploy e copiado para os diretórios
+O Bootstrap e a fonte Roboto são baixados como dependências durante o deploy e copiados para os diretórios
 públicos por `npm run prepare-assets`. Dessa forma, o site publicado utiliza os
 arquivos locais e não depende de CDN.
 
@@ -205,6 +205,8 @@ faltometro/
 ├── src/
 │   ├── css/
 │   │   └── bootstrap.min.css
+│   ├── fonts/
+│   │   └── roboto-latin-wght-normal.woff2
 │   └── js/
 │       └── bootstrap.bundle.min.js
 ├── LICENSE
@@ -234,7 +236,7 @@ O workflow do GitHub Pages instala as dependências com `npm ci` e executa:
 npm run prepare-assets
 ```
 
-Esse comando copia o Bootstrap instalado em `node_modules` para `src/css/` e `src/js/`
+Esse comando copia o Bootstrap e a fonte Roboto de `node_modules` para `src/css/`, `src/js/` e `src/fonts/`
 antes de criar o artefato publicado.
 
 ## Objetivo
