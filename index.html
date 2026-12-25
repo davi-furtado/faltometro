@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#0b1020">
+    <meta name="theme-color" content="#121318">
     <meta name="description" content="Descubra sua porcentagem de faltas e quantas aulas ainda pode faltar.">
 
     <title>Faltômetro</title>
@@ -17,7 +17,7 @@
 
   <body>
     <header class="site-header container text-center">
-      <h1 class="site-title display-5 mb-2">Faltômetro</h1>
+      <h1 class="site-title mb-2">Faltômetro</h1>
       <p class="site-subtitle mb-0">Descubra sua porcentagem de faltas e quanto ainda pode faltar.</p>
     </header>
 
@@ -28,38 +28,47 @@
         <form id="formulario" class="needs-validation" novalidate>
           <div class="row g-3">
             <div class="col-12 col-md-4">
-              <label class="form-label" for="faltadas">Aulas faltadas</label>
-              <input class="form-control" type="number" id="faltadas" min="0" step="1" inputmode="numeric" placeholder="Ex.: 8" required>
-              <div class="invalid-feedback">Informe a quantidade de aulas faltadas.</div>
+              <div class="campo">
+                <input class="campo-input" type="number" id="faltadas" min="0" step="1" inputmode="numeric" required placeholder="Ex.: 8" aria-describedby="faltadas-apoio faltadas-erro">
+                <label class="campo-rotulo" for="faltadas">Aulas faltadas</label>
+                <div id="faltadas-apoio" class="campo-apoio">Obrigatório</div>
+                <div id="faltadas-erro" class="invalid-feedback">Informe a quantidade de aulas faltadas.</div>
+              </div>
             </div>
 
             <div class="col-12 col-md-4">
-              <label class="form-label" for="dadas">Aulas dadas</label>
-              <input class="form-control" type="number" id="dadas" min="1" step="1" inputmode="numeric" placeholder="Opcional">
-              <div class="invalid-feedback">Informe um valor válido para as aulas dadas.</div>
+              <div class="campo">
+                <input class="campo-input" type="number" id="dadas" min="1" step="1" inputmode="numeric" placeholder="Ex.: 40" aria-describedby="dadas-apoio dadas-erro">
+                <label class="campo-rotulo" for="dadas">Aulas dadas</label>
+                <div id="dadas-apoio" class="campo-apoio">Opcional</div>
+                <div id="dadas-erro" class="invalid-feedback">Informe um valor válido para as aulas dadas.</div>
+              </div>
             </div>
 
             <div class="col-12 col-md-4">
-              <label class="form-label" for="totais">Aulas totais</label>
-              <input class="form-control" type="number" id="totais" min="1" step="1" inputmode="numeric" placeholder="Opcional">
-              <div class="invalid-feedback">Informe um valor válido para as aulas totais.</div>
+              <div class="campo">
+                <input class="campo-input" type="number" id="totais" min="1" step="1" inputmode="numeric" placeholder="Ex.: 80" aria-describedby="totais-apoio totais-erro">
+                <label class="campo-rotulo" for="totais">Aulas totais</label>
+                <div id="totais-apoio" class="campo-apoio">Opcional</div>
+                <div id="totais-erro" class="invalid-feedback">Informe um valor válido para as aulas totais.</div>
+              </div>
             </div>
           </div>
 
           <p class="form-hint">Informe pelo menos “Aulas dadas” ou “Aulas totais”.</p>
 
-          <div class="row g-3 align-items-end">
+          <div class="row g-3">
             <div class="col-12 col-md-8">
-              <label class="form-label" for="maxFaltas">Porcentagem máxima de faltas</label>
-              <div class="input-group has-validation">
-                <input class="form-control" type="number" id="maxFaltas" min="0" max="100" step="0.01" inputmode="decimal" value="25" required>
-                <span class="input-group-text">%</span>
-                <div class="invalid-feedback">Informe uma porcentagem entre 0% e 100%.</div>
+              <div class="campo campo-com-sufixo">
+                <input class="campo-input" type="number" id="maxFaltas" min="0" max="100" step="0.01" inputmode="decimal" value="25" required placeholder="Ex.: 25" aria-describedby="maxFaltas-erro">
+                <label class="campo-rotulo" for="maxFaltas">Porcentagem máxima de faltas</label>
+                <span class="campo-sufixo" aria-hidden="true">%</span>
+                <div id="maxFaltas-erro" class="invalid-feedback">Informe uma porcentagem entre 0% e 100%.</div>
               </div>
             </div>
 
             <div class="col-12 col-md-4">
-              <button class="btn btn-calcular w-100" type="submit">Calcular</button>
+              <button class="btn-calcular" type="submit">Calcular</button>
             </div>
           </div>
         </form>

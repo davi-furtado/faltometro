@@ -2,6 +2,7 @@ import { cp, mkdir } from 'node:fs/promises'
 
 await mkdir('src/css', { recursive: true })
 await mkdir('src/js', { recursive: true })
+await mkdir('src/fonts', { recursive: true })
 
 await cp(
   'node_modules/bootstrap/dist/css/bootstrap.min.css',
@@ -10,4 +11,8 @@ await cp(
 await cp(
   'node_modules/bootstrap/dist/js/bootstrap.bundle.min.js',
   'src/js/bootstrap.bundle.min.js'
+)
+await cp(
+  'node_modules/@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2',
+  'src/fonts/roboto-latin-wght-normal.woff2'
 )
