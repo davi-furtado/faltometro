@@ -1,55 +1,38 @@
 # Faltômetro
 
-Calculadora web para analisar a frequência escolar a partir da quantidade de faltas, aulas dadas e/ou aulas totais.
+Calculadora web que mostra quantas aulas ainda dá para faltar, a partir das faltas, das aulas
+dadas e/ou das aulas totais.
 
 [Acesse a calculadora](https://davi-furtado.github.io/faltometro/)
 
-O sistema permite utilizar diferentes informações disponíveis sem precisar escolher manualmente um "modo".
+Não é preciso escolher um "modo": o resultado se adapta às informações preenchidas.
 
 ## Funcionalidades
 
-* Cálculo da porcentagem atual de faltas.
-* Definição personalizada do limite máximo de faltas.
-* Cálculo de faltas possíveis considerando as aulas já dadas.
-* Cálculo do máximo de faltas permitido durante toda a disciplina.
-* Cálculo das faltas restantes.
-* Cálculo de quantas aulas seguidas assistir para voltar ao limite.
-* Cálculo das aulas restantes quando as aulas dadas e totais são informadas.
-* Resultado adaptado aos dados fornecidos.
-* Validação dos valores informados.
-* Interface responsiva em modo escuro.
-* Interface no estilo Material Design 3, construída com CSS próprio sobre o Bootstrap.
-* Validação do formulário com JavaScript e classes Bootstrap.
+* Faltas possíveis nas próximas aulas, com base nas aulas já dadas.
+* Faltas que ainda cabem até o fim da disciplina, com base nas aulas totais.
+* Aulas seguidas que é preciso assistir para voltar ao limite.
+* Porcentagem atual de faltas, máximo de faltas e aulas restantes.
+* Limite de faltas personalizável, com até duas casas decimais.
+* Situação geral em destaque, com os demais números em "Ver detalhes do cálculo".
+* Botão de informação, no canto da página, que abre um modal com todas as fórmulas e exemplos.
+* Validação com a mensagem de erro no próprio campo.
+* Interface responsiva, em modo escuro, no estilo Material Design 3.
 
 ## Como usar
 
-O formulário possui quatro informações:
+| Campo | Preenchimento | Descrição |
+| --- | --- | --- |
+| Aulas faltadas | Obrigatório | Quantidade de aulas que o aluno já faltou |
+| Aulas dadas | Opcional* | Quantidade de aulas que já foram ministradas |
+| Aulas totais | Opcional* | Quantidade de aulas previstas para a disciplina |
+| Porcentagem máxima de faltas | Obrigatório | Limite permitido; o valor inicial é `25%` |
 
-### Aulas faltadas
-
-Quantidade de aulas que o aluno já faltou.
-Esse campo é obrigatório.
-
-### Aulas dadas
-
-Quantidade de aulas que já foram ministradas.
-É opcional, mas deve ser informado caso as aulas totais não sejam conhecidas.
-
-### Aulas totais
-
-Quantidade total de aulas previstas para a disciplina.
-Também é opcional, mas pelo menos uma entre **aulas dadas** e **aulas totais** deve ser informada.
-
-### Porcentagem máxima de faltas
-
-Limite de faltas permitido.
-O valor padrão é `25%`, mas pode ser alterado.
-
-## Formas de utilização
+\* É preciso informar pelo menos um dos dois: **aulas dadas** ou **aulas totais**.
 
 ### Apenas aulas dadas
 
-Exemplo:
+Atende às disciplinas em que o professor não informa o total de aulas previstas.
 
 ```text
 Faltas: 8
@@ -57,53 +40,21 @@ Aulas dadas: 40
 Limite: 25%
 ```
 
-O sistema calcula a porcentagem atual:
+Resultado:
 
-$$
-\frac{8}{40} \cdot 100 = 20\%
-$$
+```text
+Você está dentro do limite
+Nas próximas aulas, você pode faltar: 2 aulas
+20% de faltas até agora (limite: 25%)
+```
 
-E mostra em destaque quantas das próximas aulas podem ser perdidas sem ultrapassar o limite
-(neste exemplo, 2). Se o limite já foi ultrapassado, mostra quantas aulas seguidas é preciso
-assistir para voltar a ele. Esse modo atende disciplinas em que o professor não informa o
-total de aulas previstas.
+Se o limite já foi ultrapassado, o resultado mostra quantas aulas seguidas é preciso assistir
+para voltar a ele. Com 15 faltas em 40 aulas, são 20.
 
 ### Apenas aulas totais
 
-Exemplo:
-
 ```text
 Faltas: 8
-Aulas totais: 80
-Limite: 25%
-```
-
-O máximo permitido é:
-
-$$
-80 \cdot 0.25 = 20 \text{ faltas}
-$$
-
-Portanto:
-
-$$
-20 - 8 = 12 \text{ faltas restantes}
-$$
-
-### Aulas dadas e aulas totais
-
-Quando os dois valores são informados, o sistema consegue apresentar uma visão mais completa:
-
-* porcentagem atual de faltas;
-* máximo de faltas permitido;
-* faltas restantes na disciplina;
-* quantidade de aulas que ainda serão dadas.
-
-Exemplo:
-
-```text
-Faltas: 8
-Aulas dadas: 40
 Aulas totais: 80
 Limite: 25%
 ```
@@ -111,155 +62,221 @@ Limite: 25%
 Resultado:
 
 ```text
-Porcentagem atual: 20%
-Máximo de faltas: 20
-Faltas restantes: 12
-Aulas restantes: 40
+Você está dentro do limite
+Você ainda pode faltar: 12 aulas
+Faltas usadas: 8 de 20
 ```
 
-Quando os dois campos são preenchidos, o resultado destaca duas respostas:
+### Aulas dadas e aulas totais
 
-* **até o fim da disciplina**: quantas faltas ainda cabem no total de aulas previstas;
-* **pelas aulas já dadas**: quantas das próximas aulas podem ser perdidas agora.
+```text
+Faltas: 8
+Aulas dadas: 40
+Aulas totais: 80
+Limite: 25%
+```
 
-O total de aulas define a situação geral. Se a porcentagem atual está acima do limite, mas o
-máximo da disciplina ainda não foi atingido, o resultado avisa que dá para recuperar. Nenhuma
-das duas margens passa da quantidade de aulas restantes. Os demais números ficam em
-"Ver detalhes do cálculo".
+O resultado destaca as duas respostas:
+
+```text
+Você está dentro do limite
+
+Até o fim da disciplina
+Você ainda pode faltar: 12 aulas
+
+Pelas aulas já dadas
+Nas próximas aulas, você pode faltar: 2 aulas
+```
+
+Os números são diferentes porque respondem a perguntas diferentes. O primeiro considera a
+disciplina inteira. O segundo indica quantas das próximas aulas podem ser perdidas sem que a
+porcentagem atual passe do limite, e aumenta conforme o aluno assiste a mais aulas.
+
+Quando todas as aulas já foram dadas, só o resultado da disciplina é exibido.
+
+## Situações
+
+Quando as aulas totais são informadas, elas definem a situação geral:
+
+| Situação | Quando aparece |
+| --- | --- |
+| Você está dentro do limite | Ainda cabem faltas na disciplina |
+| Acima do limite por enquanto, mas dá para recuperar | A porcentagem atual passou do limite, mas ainda cabem faltas na disciplina |
+| Você não pode mais faltar | O máximo de faltas da disciplina foi atingido |
+| Você passou do limite | O máximo de faltas da disciplina foi ultrapassado |
+| Você terminou dentro do limite | Todas as aulas foram dadas e o máximo não foi ultrapassado |
+
+Quando apenas as aulas dadas são informadas:
+
+| Situação | Quando aparece |
+| --- | --- |
+| Você está dentro do limite | Ainda é possível faltar a pelo menos uma das próximas aulas |
+| Você está dentro do limite, mas sem margem | Faltar à próxima aula ultrapassa o limite |
+| Você está acima do limite | A porcentagem atual passou do limite |
+
+Atingir exatamente o limite ainda conta como estar dentro dele.
 
 ## Cálculos
 
-### Porcentagem atual
+Nas fórmulas, $L$ é o limite em decimal (25% = 0,25). As mesmas contas estão no modal de
+informações do site; ao mudar uma fórmula, atualize os dois lugares.
 
-Quando as aulas dadas são conhecidas:
+### Porcentagem de faltas
 
 $$
 \frac{\text{faltas}}{\text{aulas dadas}} \cdot 100
 $$
 
-### Máximo de faltas
-
-Quando as aulas totais são conhecidas:
-
-$$
-\text{aulas totais} \cdot \text{limite}
-$$
-
-### Faltas restantes
-
-$$
-\text{máximo de faltas} - \text{faltas atuais}
-$$
-
-### Faltas possíveis considerando aulas já dadas
-
-Quando o limite é L:
+### Faltas possíveis nas próximas aulas
 
 $$
 \frac{L \cdot \text{aulas dadas} - \text{faltas}}{1 - L}
 $$
 
-O resultado é arredondado para baixo para garantir que o limite não seja ultrapassado.
+Arredondado para baixo. A divisão por $1 - L$ existe porque cada nova falta também conta como
+uma nova aula dada.
 
-Para o limite tradicional de 25%, essa fórmula é equivalente a:
-
-$$
-\frac{\text{aulas dadas} - 4 \cdot \text{faltas}}{3}
-$$
-
-### Aulas para voltar ao limite
-
-Quando a porcentagem atual está acima do limite L:
+### Aulas seguidas para voltar ao limite
 
 $$
 \frac{\text{faltas}}{L} - \text{aulas dadas}
 $$
 
-O resultado é arredondado para cima.
+Arredondado para cima. Só aparece quando a porcentagem atual está acima do limite.
 
-Para evitar erros de arredondamento com decimais, o código faz essas contas com o limite em
-centésimos de porcentagem (25% = 2500).
+### Máximo de faltas na disciplina
+
+$$
+\text{aulas totais} \cdot L
+$$
+
+Arredondado para baixo.
+
+### Faltas que ainda cabem na disciplina
+
+$$
+\text{máximo de faltas} - \text{faltas}
+$$
+
+### Faltas acima do limite
+
+$$
+\text{faltas} - \text{máximo de faltas}
+$$
+
+Só aparece quando o máximo da disciplina foi ultrapassado.
+
+### Aulas restantes
+
+$$
+\text{aulas totais} - \text{aulas dadas}
+$$
+
+Quando esse número é conhecido, nenhuma das faltas possíveis passa dele.
+
+### Barras de progresso
+
+Até o fim da disciplina:
+
+$$
+\frac{\text{faltas}}{\text{máximo de faltas}} \cdot 100
+$$
+
+Pelas aulas já dadas:
+
+$$
+\frac{\text{porcentagem de faltas}}{\text{limite em porcentagem}} \cdot 100
+$$
+
+As barras param em 100%, mesmo quando o limite foi ultrapassado.
+
+### Precisão
+
+Para evitar erros de arredondamento com decimais, o código compara e arredonda usando o limite
+em centésimos de porcentagem (25% = 2500).
 
 ## Validações
 
 O sistema impede:
 
 * campos obrigatórios vazios;
-* quantidades de aulas ou faltas que não sejam números inteiros;
+* ausência simultânea de aulas dadas e aulas totais;
+* faltas ou aulas que não sejam números inteiros;
 * faltas negativas;
-* quantidade de aulas dadas igual ou menor que zero;
-* quantidade de aulas totais igual ou menor que zero;
-* faltas maiores que aulas dadas;
-* faltas maiores que aulas totais;
-* aulas dadas maiores que aulas totais;
-* limite de faltas menor que 0%;
-* limite de faltas maior que 100%;
-* limite de faltas com mais de duas casas decimais;
-* ausência simultânea de aulas dadas e aulas totais.
+* aulas dadas ou totais iguais ou menores que zero;
+* faltas maiores que as aulas dadas ou totais;
+* aulas dadas maiores que as aulas totais;
+* limite menor que 0%, maior que 100% ou com mais de duas casas decimais.
 
 ## Tecnologias
 
-* HTML5
-* CSS3
-* JavaScript
+* HTML5, CSS3 e JavaScript, sem etapa de build
+* [Bootstrap](https://getbootstrap.com/): grid, estilos de base e modal
+* [Roboto](https://fontsource.org/fonts/roboto), distribuída pelo Fontsource
+* [Biome](https://biomejs.dev/): formatação e lint
 
-O Bootstrap e a fonte Roboto são baixados como dependências durante o deploy e copiados para os diretórios
-públicos por `npm run prepare-assets`. Dessa forma, o site publicado utiliza os
-arquivos locais e não depende de CDN.
+O visual Material Design 3 é feito com CSS próprio, em `css/style.css`. O Bootstrap e a fonte são
+servidos pelo próprio site, sem CDN.
 
 ## Estrutura
 
 ```text
 faltometro/
-│
-├── index.html
 ├── .github/
 │   └── workflows/
-│       └── deploy-pages.yml
+│       └── deploy-pages.yml    # Publicação no GitHub Pages
 ├── css/
-│   └── style.css
+│   └── style.css               # Tema e componentes
 ├── js/
-│   └── script.js
-├── package-lock.json
-├── package.json
+│   └── script.js               # Cálculos, validação e apresentação
 ├── scripts/
-│   └── copy-assets.js
-├── src/
+│   └── copy-assets.js          # Copia as dependências para src/
+├── src/                        # Gerado por prepare-assets, fora do Git
 │   ├── css/
 │   │   └── bootstrap.min.css
 │   ├── fonts/
 │   │   └── roboto-latin-wght-normal.woff2
 │   └── js/
 │       └── bootstrap.bundle.min.js
+├── .editorconfig
+├── .gitignore
+├── biome.json
+├── index.html                  # Página e modal das fórmulas
 ├── LICENSE
-├── README.md
-└── .gitignore
+├── package-lock.json
+├── package.json
+└── README.md
 ```
 
 ## Como executar
 
-Não é necessário instalar dependências.
-
-Clone o repositório:
+É necessário ter o [Node.js](https://nodejs.org/) instalado. O deploy usa a versão 22.
 
 ```bash
 git clone https://github.com/davi-furtado/faltometro.git
-```
-
-Depois abra index.html no navegador.
-
-Também é possível utilizar o Live Server do VS Code.
-
-## Deploy
-
-O workflow do GitHub Pages instala as dependências com `npm ci` e executa:
-
-```bash
+cd faltometro
+npm ci
 npm run prepare-assets
 ```
 
-Esse comando copia o Bootstrap e a fonte Roboto de `node_modules` para `src/css/`, `src/js/` e `src/fonts/`
-antes de criar o artefato publicado.
+Depois, abra `index.html` no navegador ou use o Live Server do VS Code.
+
+A pasta `src/` não vai para o repositório. Sem os dois comandos `npm`, a página abre sem o
+Bootstrap e sem a fonte, e o modal não funciona.
+
+### Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run prepare-assets` | Copia o Bootstrap e a Roboto de `node_modules` para `src/` |
+| `npm run format` | Formata o código |
+| `npm run lint` | Procura problemas no código |
+| `npm run check` | Verifica formatação e lint juntos |
+
+## Deploy
+
+A cada push na branch `main`, o GitHub Actions executa `npm ci` e `npm run prepare-assets` e
+publica o site no GitHub Pages. O workflow também pode ser iniciado manualmente.
 
 ## Objetivo
 

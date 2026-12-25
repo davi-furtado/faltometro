@@ -16,6 +16,8 @@
   </head>
 
   <body>
+    <button class="btn-icone btn-info-contas" type="button" data-bs-toggle="modal" data-bs-target="#modal-contas" aria-haspopup="dialog" aria-label="Como as contas são feitas" title="Como as contas são feitas"></button>
+
     <header class="site-header container text-center">
       <h1 class="site-title mb-2">Faltômetro</h1>
       <p class="site-subtitle mb-0">Descubra sua porcentagem de faltas e quanto ainda pode faltar.</p>
@@ -80,6 +82,91 @@
     <footer class="site-footer container py-4 text-center">
       <small>Calculadora de Frequência</small>
     </footer>
+
+    <div id="modal-contas" class="modal fade" role="dialog" tabindex="-1" aria-labelledby="modal-contas-titulo" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="modal-contas-titulo" class="modal-title">Como as contas são feitas</h2>
+            <button class="btn-icone btn-fechar" type="button" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+
+          <div class="modal-body">
+            <p>Os exemplos usam 8 faltas, 40 aulas dadas, 80 aulas totais e limite de 25%, salvo quando indicado. Nas fórmulas, o limite entra como decimal: 25% = 0,25. Na conta da barra, entra como porcentagem.</p>
+
+            <h3 class="contas-grupo">Com as aulas dadas</h3>
+            <ul class="contas">
+              <li>
+                <h4 class="conta-titulo">Porcentagem de faltas</h4>
+                <p class="conta-formula">faltas ÷ aulas dadas × 100</p>
+                <p class="conta-exemplo">8 ÷ 40 × 100 = 20%</p>
+              </li>
+              <li>
+                <h4 class="conta-titulo">Faltas possíveis nas próximas aulas</h4>
+                <p class="conta-formula">(limite × aulas dadas − faltas) ÷ (1 − limite)</p>
+                <p class="conta-exemplo">(0,25 × 40 − 8) ÷ (1 − 0,25) = 2,67 → 2 aulas</p>
+                <p class="conta-nota">Arredondado para baixo. A divisão por (1 − limite) existe porque cada nova falta também conta como uma nova aula dada.</p>
+              </li>
+              <li>
+                <h4 class="conta-titulo">Aulas seguidas para voltar ao limite</h4>
+                <p class="conta-formula">faltas ÷ limite − aulas dadas</p>
+                <p class="conta-exemplo">Com 15 faltas: 15 ÷ 0,25 − 40 = 20 aulas</p>
+                <p class="conta-nota">Arredondado para cima. Só aparece quando a porcentagem atual está acima do limite.</p>
+              </li>
+            </ul>
+
+            <h3 class="contas-grupo">Com as aulas totais</h3>
+            <ul class="contas">
+              <li>
+                <h4 class="conta-titulo">Máximo de faltas na disciplina</h4>
+                <p class="conta-formula">aulas totais × limite</p>
+                <p class="conta-exemplo">80 × 0,25 = 20 faltas</p>
+                <p class="conta-nota">Arredondado para baixo.</p>
+              </li>
+              <li>
+                <h4 class="conta-titulo">Faltas que ainda cabem na disciplina</h4>
+                <p class="conta-formula">máximo de faltas − faltas</p>
+                <p class="conta-exemplo">20 − 8 = 12 aulas</p>
+              </li>
+              <li>
+                <h4 class="conta-titulo">Faltas acima do limite</h4>
+                <p class="conta-formula">faltas − máximo de faltas</p>
+                <p class="conta-exemplo">Com 23 faltas: 23 − 20 = 3 faltas</p>
+                <p class="conta-nota">Só aparece quando o máximo da disciplina foi ultrapassado.</p>
+              </li>
+              <li>
+                <h4 class="conta-titulo">Aulas restantes</h4>
+                <p class="conta-formula">aulas totais − aulas dadas</p>
+                <p class="conta-exemplo">80 − 40 = 40 aulas</p>
+                <p class="conta-nota">Precisa das duas informações. As faltas possíveis nunca passam desse número.</p>
+              </li>
+            </ul>
+
+            <h3 class="contas-grupo">Barras de progresso</h3>
+            <ul class="contas">
+              <li>
+                <h4 class="conta-titulo">Até o fim da disciplina</h4>
+                <p class="conta-formula">faltas ÷ máximo de faltas × 100</p>
+                <p class="conta-exemplo">8 ÷ 20 × 100 = 40% da barra</p>
+              </li>
+              <li>
+                <h4 class="conta-titulo">Pelas aulas já dadas</h4>
+                <p class="conta-formula">porcentagem de faltas ÷ limite × 100</p>
+                <p class="conta-exemplo">20 ÷ 25 × 100 = 80% da barra</p>
+              </li>
+            </ul>
+
+            <h3 class="contas-grupo">Como a situação é definida</h3>
+            <ul class="contas-regras">
+              <li>Se as aulas totais foram informadas, vale o máximo de faltas da disciplina. Acima dele, você passou do limite.</li>
+              <li>Se a porcentagem atual está acima do limite, mas ainda cabem faltas na disciplina, dá para recuperar.</li>
+              <li>Se só as aulas dadas foram informadas, vale a porcentagem de faltas até agora.</li>
+              <li>Atingir exatamente o limite ainda conta como estar dentro dele.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <script src="src/js/bootstrap.bundle.min.js"></script>
   </body>

@@ -41,6 +41,7 @@
   --icone-sucesso: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/%3E%3C/svg%3E");
   --icone-aviso: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z'/%3E%3C/svg%3E");
   --icone-erro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+  --icone-fechar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
   --icone-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'/%3E%3C/svg%3E");
 }
 
@@ -456,6 +457,117 @@ main {
 .detalhes dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Botões de ícone ---------- */
+
+.btn-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  color: var(--md-on-surface-variant);
+  background: transparent;
+  border: 0;
+  border-radius: var(--md-shape-full);
+}
+
+.btn-icone::before {
+  content: "";
+  width: 1.5rem;
+  height: 1.5rem;
+  background: currentColor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.btn-icone:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.btn-icone:focus-visible {
+  outline: 3px solid var(--md-primary);
+}
+
+.btn-info-contas {
+  --icone: var(--icone-info);
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.btn-fechar {
+  --icone: var(--icone-fechar);
+}
+
+/* ---------- Modal das contas ---------- */
+
+.modal-content {
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-high);
+  border: 0;
+  border-radius: var(--md-shape-extra-large);
+}
+
+.modal-header {
+  justify-content: space-between;
+  padding: 1rem 0.75rem 0.75rem 1.5rem;
+  border: 0;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 2rem;
+}
+
+.modal-body {
+  padding: 0 1.5rem 1.5rem;
+  font-size: 0.875rem;
+  color: var(--md-on-surface-variant);
+}
+
+.contas-grupo {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--md-primary);
+}
+
+.contas {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contas p {
+  margin: 0;
+}
+
+.conta-titulo {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--md-on-surface);
+}
+
+.contas .conta-formula {
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-medium);
+}
+
+.contas-regras {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.25rem;
 }
 
 /* ---------- Rodapé ---------- */
