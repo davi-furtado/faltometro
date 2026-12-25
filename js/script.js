@@ -4,326 +4,375 @@ const dadasInput = document.querySelector('#dadas')
 const totaisInput = document.querySelector('#totais')
 const maxFaltasInput = document.querySelector('#maxFaltas')
 const resultado = document.querySelector('#resultado')
+const campos = [faltadasInput, dadasInput, totaisInput, maxFaltasInput]
+
+/*
+ * Cálculos.
+ *
+ * O limite é tratado em centésimos de porcentagem (25% = 2500) para que as
+ * contas usem números inteiros e não sofram com arredondamento de decimais.
+ */
+const CEM_POR_CENTO = 10000
+
+function converterLimite(maxFaltas) {
+  return Math.round(maxFaltas * 100)
+}
 
 function calcularPorcentagem(faltadas, aulas) {
   return (faltadas / aulas) * 100
 }
 
+function estaAcimaDoLimite(faltadas, aulas, limite) {
+  return faltadas * CEM_POR_CENTO > limite * aulas
+}
+
 function calcularMaximoDeFaltas(totais, limite) {
-  return Math.floor(totais * limite)
+  return Math.floor((totais * limite) / CEM_POR_CENTO)
 }
 
-function calcularFaltasRestantes(faltadas, totais, limite) {
-  const maximo = calcularMaximoDeFaltas(totais, limite)
-  return Math.max(0, maximo - faltadas)
-}
-
+// Quantas das próximas aulas podem ser perdidas sem passar do limite.
 function calcularFaltasPossiveis(faltadas, dadas, limite) {
-  if (limite >= 1) {
-    return Infinity
-  }
-  return Math.max(0, Math.floor((limite * dadas - faltadas) / (1 - limite)))
+  if (limite >= CEM_POR_CENTO) return Infinity
+  const folga = limite * dadas - faltadas * CEM_POR_CENTO
+  return Math.max(0, Math.floor(folga / (CEM_POR_CENTO - limite)))
 }
 
-function validarDados(faltadas, dadas, totais, maxFaltas) {
-  const erros = []
-  const adicionarErro = (campo, mensagem) => erros.push({ campo, mensagem })
+// Quantas aulas seguidas precisam ser assistidas para voltar ao limite.
+function calcularAulasParaRecuperar(faltadas, dadas, limite) {
+  if (limite === 0) return faltadas > 0 ? Infinity : 0
+  const excesso = faltadas * CEM_POR_CENTO - limite * dadas
+  return Math.max(0, Math.ceil(excesso / limite))
+}
 
-  if (!Number.isFinite(faltadas)) {
+function analisarAulasDadas(faltadas, dadas, totais, limite) {
+  const aulasRestantes = totais === null ? Infinity : totais - dadas
+  return {
+    porcentagem: calcularPorcentagem(faltadas, dadas),
+    acima: estaAcimaDoLimite(faltadas, dadas, limite),
+    margem: Math.min(
+      calcularFaltasPossiveis(faltadas, dadas, limite),
+      aulasRestantes
+    ),
+    paraRecuperar: calcularAulasParaRecuperar(faltadas, dadas, limite)
+  }
+}
+
+function analisarAulasTotais(faltadas, dadas, totais, limite) {
+  const maximo = calcularMaximoDeFaltas(totais, limite)
+  const aulasRestantes = dadas === null ? null : totais - dadas
+  return {
+    maximo,
+    aulasRestantes,
+    excesso: Math.max(0, faltadas - maximo),
+    margem: Math.max(0, Math.min(maximo - faltadas, aulasRestantes ?? Infinity))
+  }
+}
+
+/*
+ * Leitura e validação.
+ */
+
+// null: campo vazio. NaN: conteúdo que não é um número.
+function lerCampo(campo) {
+  if (campo.validity.badInput) return Number.NaN
+  return campo.value === '' ? null : Number(campo.value)
+}
+
+function lerDados() {
+  return {
+    faltadas: lerCampo(faltadasInput),
+    dadas: lerCampo(dadasInput),
+    totais: lerCampo(totaisInput),
+    maxFaltas: lerCampo(maxFaltasInput)
+  }
+}
+
+// Retorna um Map com o primeiro erro de cada campo.
+function validarDados({ faltadas, dadas, totais, maxFaltas }) {
+  const erros = new Map()
+  const adicionarErro = (campo, mensagem) => {
+    if (!erros.has(campo)) erros.set(campo, mensagem)
+  }
+
+  if (faltadas === null) {
     adicionarErro(faltadasInput, 'Informe a quantidade de aulas faltadas.')
+  } else if (!Number.isInteger(faltadas)) {
+    adicionarErro(faltadasInput, 'Use um número inteiro.')
   } else if (faltadas < 0) {
     adicionarErro(faltadasInput, 'As faltas não podem ser negativas.')
   }
 
-  if (!Number.isFinite(maxFaltas)) {
-    adicionarErro(maxFaltasInput, 'Informe a porcentagem máxima de faltas.')
-  } else if (maxFaltas < 0 || maxFaltas > 100) {
-    adicionarErro(
-      maxFaltasInput,
-      'A porcentagem máxima deve estar entre 0% e 100%.'
-    )
-  }
-
-  if (!Number.isFinite(dadas) && !Number.isFinite(totais)) {
+  if (dadas === null && totais === null) {
     adicionarErro(dadasInput, 'Informe as aulas dadas ou as aulas totais.')
     adicionarErro(totaisInput, 'Informe as aulas dadas ou as aulas totais.')
   }
-  if (Number.isFinite(dadas) && dadas <= 0) {
-    adicionarErro(dadasInput, 'As aulas dadas devem ser maiores que zero.')
+  for (const [campo, valor] of [
+    [dadasInput, dadas],
+    [totaisInput, totais]
+  ]) {
+    if (valor === null) continue
+    if (!Number.isInteger(valor)) {
+      adicionarErro(campo, 'Use um número inteiro.')
+    } else if (valor <= 0) {
+      adicionarErro(campo, 'O número de aulas deve ser maior que zero.')
+    }
   }
-  if (Number.isFinite(totais) && totais <= 0) {
-    adicionarErro(totaisInput, 'As aulas totais devem ser maiores que zero.')
-  }
-  if (Number.isFinite(dadas) && Number.isFinite(totais) && dadas > totais) {
+
+  if (dadas !== null && totais !== null && dadas > totais) {
     adicionarErro(
       dadasInput,
       'As aulas dadas não podem ser maiores que as aulas totais.'
     )
   }
-  if (Number.isFinite(faltadas) && Number.isFinite(dadas) && faltadas > dadas) {
+  if (faltadas !== null && dadas !== null && faltadas > dadas) {
     adicionarErro(
       faltadasInput,
       'As faltas não podem ser maiores que as aulas dadas.'
     )
   }
-  if (
-    Number.isFinite(faltadas) &&
-    Number.isFinite(totais) &&
-    faltadas > totais
-  ) {
+  if (faltadas !== null && totais !== null && faltadas > totais) {
     adicionarErro(
       faltadasInput,
       'As faltas não podem ser maiores que as aulas totais.'
     )
   }
 
+  if (maxFaltas === null || Number.isNaN(maxFaltas)) {
+    adicionarErro(maxFaltasInput, 'Informe a porcentagem máxima de faltas.')
+  } else if (maxFaltas < 0 || maxFaltas > 100) {
+    adicionarErro(maxFaltasInput, 'Informe uma porcentagem entre 0% e 100%.')
+  } else if (converterLimite(maxFaltas) / 100 !== maxFaltas) {
+    adicionarErro(maxFaltasInput, 'Use no máximo duas casas decimais.')
+  }
+
   return erros
 }
 
-function limparValidacao() {
-  formulario.classList.remove('was-validated')
-  ;[faltadasInput, dadasInput, totaisInput, maxFaltasInput].forEach((campo) => {
-    campo.classList.remove('is-invalid', 'is-valid')
-    campo.setCustomValidity('')
-  })
-}
-
 function aplicarValidacao(erros) {
-  const errosPorCampo = new Map()
-  erros.forEach(({ campo, mensagem }) => {
-    if (!errosPorCampo.has(campo)) errosPorCampo.set(campo, mensagem)
-  })
-
-  ;[faltadasInput, dadasInput, totaisInput, maxFaltasInput].forEach((campo) => {
-    const mensagem = errosPorCampo.get(campo)
-    campo.setCustomValidity(mensagem || '')
-    campo.classList.toggle('is-invalid', Boolean(mensagem))
-    campo.classList.toggle(
-      'is-valid',
-      !mensagem && (campo.required || campo.value)
-    )
+  campos.forEach((campo) => {
+    const mensagem = erros.get(campo) ?? ''
+    campo.setCustomValidity(mensagem)
+    campo.classList.toggle('is-invalid', mensagem !== '')
+    campo.setAttribute('aria-invalid', String(mensagem !== ''))
+    if (mensagem) {
+      document.querySelector(`#${campo.id}-erro`).textContent = mensagem
+    }
   })
   formulario.classList.add('was-validated')
-
-  return erros[0] || null
 }
 
-function mostrarResultado(tipo, titulo, conteudo) {
-  const selos = {
-    sucesso: 'Dentro do limite',
-    aviso: 'Atenção',
-    erro: 'Verifique os dados'
-  }
-  resultado.className = `resultado resultado-${tipo} mt-4`
-  resultado.innerHTML = `
-    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
-      <div>
-        <span class="resultado-rotulo">Resumo da frequência</span>
-        <h2 class="resultado-titulo">${titulo}</h2>
-      </div>
-      <span class="resultado-selo">${selos[tipo]}</span>
-    </div>
-    <div class="quadros">
-      ${conteudo}
-    </div>
-  `
+/*
+ * Apresentação.
+ */
+
+function formatarNumero(valor) {
+  return valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
 }
 
-function criarMetrica(rotulo, valor, destaque = false) {
+function formatarQuantidade(quantidade, singular) {
+  return `${formatarNumero(quantidade)} ${singular}${quantidade === 1 ? '' : 's'}`
+}
+
+function criarResposta({ tom, titulo, rotulo, valor, uso, legenda, texto }) {
+  const largura = Math.min(100, uso)
   return `
-    <div class="metrica${destaque ? ' metrica-destaque' : ''}">
-      <span class="metrica-rotulo">${rotulo}</span>
-      <strong class="metrica-valor">${valor}</strong>
-    </div>
+    <section class="resposta tom-${tom}">
+      <h3 class="resposta-titulo">${titulo}</h3>
+      <p class="resposta-destaque">
+        <span class="resposta-rotulo">${rotulo}</span>
+        <strong class="resposta-valor">${valor}</strong>
+      </p>
+      <div
+        class="barra"
+        role="progressbar"
+        aria-label="Parcela do limite de faltas já utilizada"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="${Math.round(largura)}"
+        aria-valuetext="${legenda}"
+      >
+        <div class="barra-preenchimento" style="width: ${largura}%"></div>
+      </div>
+      <p class="barra-legenda">${legenda}</p>
+      <p class="resposta-texto">${texto}</p>
+    </section>
   `
 }
 
-function calcularUsoDoLimite(usado, maximo) {
-  if (maximo > 0) {
-    return (usado / maximo) * 100
-  }
+function calcularUso(usado, maximo) {
+  if (maximo > 0) return (usado / maximo) * 100
   return usado > 0 ? 100 : 0
 }
 
-function definirTom(usado, maximo) {
-  if (usado > maximo) return 'erro'
-  if (usado === maximo) return 'aviso'
-  return 'sucesso'
+function criarRespostaDadas(analise, { maxFaltas }, geral) {
+  const { porcentagem, acima, margem, paraRecuperar } = analise
+  const limite = `${formatarNumero(maxFaltas)}%`
+  const resposta = {
+    tom: 'sucesso',
+    titulo: 'Pelas aulas já dadas',
+    rotulo: 'Nas próximas aulas, você pode faltar',
+    valor: formatarQuantidade(margem, 'aula'),
+    uso: calcularUso(porcentagem, maxFaltas),
+    legenda: `${formatarNumero(porcentagem)}% de faltas até agora (limite: ${limite})`,
+    texto: 'Essa margem aumenta conforme você assiste a mais aulas.'
+  }
+
+  if (acima) {
+    resposta.tom = geral?.excesso === 0 ? 'aviso' : 'erro'
+    const recuperavel = !geral?.excesso && Number.isFinite(paraRecuperar)
+    if (recuperavel) {
+      resposta.rotulo = 'Para voltar ao limite, assista a'
+      resposta.valor = formatarQuantidade(paraRecuperar, 'aula')
+      if (paraRecuperar > 1) resposta.valor += ' seguidas'
+      resposta.texto = `Depois disso, você volta a ${limite} de faltas ou menos.`
+    } else {
+      resposta.rotulo = 'Você pode faltar mais'
+      resposta.texto = 'Não é mais possível voltar ao limite.'
+    }
+  } else if (margem === Infinity) {
+    resposta.valor = 'Todas as aulas'
+    resposta.texto = 'Com limite de 100%, nenhuma falta ultrapassa o permitido.'
+  } else if (margem > 0 && margem === geral?.aulasRestantes) {
+    resposta.texto = 'São todas as aulas que ainda restam.'
+  } else if (margem === 0) {
+    resposta.tom = 'aviso'
+    resposta.rotulo = 'Agora você pode faltar'
+    resposta.texto = `Se faltar à próxima aula, você passa de ${limite}.`
+    if (maxFaltas > 0) {
+      resposta.texto += ' Assista a mais aulas para ganhar margem.'
+    }
+  }
+  return criarResposta(resposta)
 }
 
-function criarBarra(usoDoLimite, legenda) {
-  const largura = Math.min(100, Math.max(0, usoDoLimite))
+function criarRespostaTotais(analise, { faltadas }) {
+  const { maximo, margem, excesso, aulasRestantes } = analise
+  const resposta = {
+    tom: 'sucesso',
+    titulo: 'Até o fim da disciplina',
+    rotulo: 'Você ainda pode faltar',
+    valor: formatarQuantidade(margem, 'aula'),
+    uso: calcularUso(faltadas, maximo),
+    legenda: `Faltas usadas: ${formatarNumero(faltadas)} de ${formatarNumero(maximo)}`,
+    texto: ''
+  }
+
+  if (aulasRestantes) {
+    resposta.texto =
+      margem === aulasRestantes
+        ? 'São todas as aulas que ainda restam.'
+        : `${aulasRestantes === 1 ? 'Resta' : 'Restam'} ${formatarQuantidade(aulasRestantes, 'aula')} na disciplina.`
+  } else if (aulasRestantes === null) {
+    resposta.texto = 'Considerando todas as aulas previstas.'
+  }
+
+  if (excesso > 0) {
+    resposta.tom = 'erro'
+    resposta.rotulo = 'Você passou do limite em'
+    resposta.valor = formatarQuantidade(excesso, 'falta')
+  } else if (aulasRestantes === 0) {
+    resposta.rotulo = 'Você terminou com'
+    resposta.valor = formatarQuantidade(faltadas, 'falta')
+  } else if (margem === 0) {
+    resposta.tom = 'aviso'
+  }
+  if (aulasRestantes === 0) {
+    resposta.texto = 'Todas as aulas da disciplina já foram dadas.'
+  }
+  return criarResposta(resposta)
+}
+
+// O total de aulas, quando conhecido, é o que define a situação do aluno.
+function definirSituacao(porDadas, porTotais) {
+  if (porTotais) {
+    if (porTotais.excesso > 0) return ['erro', 'Você passou do limite']
+    if (porTotais.aulasRestantes === 0) {
+      return ['sucesso', 'Você terminou dentro do limite']
+    }
+    if (porTotais.margem === 0) return ['aviso', 'Você não pode mais faltar']
+    if (porDadas?.acima) {
+      return ['aviso', 'Acima do limite por enquanto, mas dá para recuperar']
+    }
+    return ['sucesso', 'Você está dentro do limite']
+  }
+  if (porDadas.acima) return ['erro', 'Você está acima do limite']
+  if (porDadas.margem === 0) {
+    return ['aviso', 'Você está dentro do limite, mas sem margem']
+  }
+  return ['sucesso', 'Você está dentro do limite']
+}
+
+function criarDetalhes(dados, porDadas, porTotais) {
+  const linhas = [['Aulas faltadas', formatarNumero(dados.faltadas)]]
+  if (porDadas) {
+    linhas.push(
+      ['Aulas dadas', formatarNumero(dados.dadas)],
+      ['Porcentagem de faltas', `${formatarNumero(porDadas.porcentagem)}%`]
+    )
+  }
+  linhas.push(['Limite de faltas', `${formatarNumero(dados.maxFaltas)}%`])
+  if (porTotais) {
+    linhas.push(
+      ['Aulas totais', formatarNumero(dados.totais)],
+      ['Máximo de faltas na disciplina', formatarNumero(porTotais.maximo)]
+    )
+    if (porTotais.aulasRestantes !== null) {
+      linhas.push(['Aulas restantes', formatarNumero(porTotais.aulasRestantes)])
+    }
+  }
   return `
-    <div
-      class="barra"
-      role="progressbar"
-      aria-label="Parcela do limite de faltas já utilizada"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      aria-valuenow="${Math.round(largura)}"
-    >
-      <div class="barra-preenchimento" style="width: ${largura}%"></div>
-    </div>
-    <p class="barra-legenda">${legenda}</p>
+    <details class="detalhes">
+      <summary>Ver detalhes do cálculo</summary>
+      <dl>
+        ${linhas.map(([nome, valor]) => `<div><dt>${nome}</dt><dd>${valor}</dd></div>`).join('')}
+      </dl>
+    </details>
   `
 }
 
-function formatarNumero(valor, casas = 1) {
-  return valor.toLocaleString('pt-BR', {
-    minimumFractionDigits: casas,
-    maximumFractionDigits: casas
-  })
-}
+function mostrarResultado(dados) {
+  const { faltadas, dadas, totais, maxFaltas } = dados
+  const limite = converterLimite(maxFaltas)
+  const porTotais =
+    totais === null
+      ? null
+      : analisarAulasTotais(faltadas, dadas, totais, limite)
+  const porDadas =
+    dadas === null ? null : analisarAulasDadas(faltadas, dadas, totais, limite)
+  const [tom, titulo] = definirSituacao(porDadas, porTotais)
 
-function formatarQuantidade(quantidade, singular, plural = `${singular}s`) {
-  switch (quantidade) {
-    case 0:
-      return `nenhuma ${singular}`
-    case 1:
-      return `uma ${singular}`
-    default:
-      return `${formatarNumero(quantidade, 0)} ${plural}`
+  let respostas = ''
+  if (porTotais) respostas += criarRespostaTotais(porTotais, dados)
+  // Com a disciplina encerrada, não há próximas aulas para calcular margem.
+  if (porDadas && porTotais?.aulasRestantes !== 0) {
+    respostas += criarRespostaDadas(porDadas, dados, porTotais)
   }
+
+  resultado.className = `resultado tom-${tom} mt-4`
+  resultado.innerHTML = `
+    <h2 class="situacao">${titulo}</h2>
+    <div class="respostas">${respostas}</div>
+    ${criarDetalhes(dados, porDadas, porTotais)}
+  `
 }
 
 formulario.addEventListener('submit', (event) => {
   event.preventDefault()
-  limparValidacao()
-  const faltadas = Number(faltadasInput.value)
-  const dadas = dadasInput.value ? Number(dadasInput.value) : null
-  const totais = totaisInput.value ? Number(totaisInput.value) : null
-  const maxFaltas = Number(maxFaltasInput.value)
-  const erros = validarDados(faltadas, dadas, totais, maxFaltas)
-  const erro = aplicarValidacao(erros)
-  if (erro) {
-    mostrarResultado(
-      'erro',
-      'Dados inválidos',
-      `<section class="quadro quadro-erro">
-         <p class="resultado-erro-msg mb-2">${erro.mensagem}</p>
-         <p class="resultado-texto mt-0 mb-0">Revise os campos informados e tente novamente.</p>
-       </section>`
-    )
+  const dados = lerDados()
+  const erros = validarDados(dados)
+  aplicarValidacao(erros)
+  if (erros.size > 0) {
+    resultado.replaceChildren()
+    campos.find((campo) => erros.has(campo)).focus()
     return
   }
-  const limite = maxFaltas / 100
-  let conteudo = ''
-  let porcentagemAtual = null
-  let limiteUltrapassado = false
-
-  /*
-   * MODO 1:
-   * Aulas dadas informadas.
-   */
-  if (Number.isFinite(dadas)) {
-    porcentagemAtual = calcularPorcentagem(faltadas, dadas)
-    limiteUltrapassado = porcentagemAtual > maxFaltas
-    const usoDoLimite = calcularUsoDoLimite(porcentagemAtual, maxFaltas)
-    const tomDadas = definirTom(porcentagemAtual, maxFaltas)
-    conteudo += `
-      <section class="quadro quadro-${tomDadas}">
-        <h3 class="quadro-titulo">Considerando as aulas dadas</h3>
-        <div class="metricas">
-          ${criarMetrica('Faltas atuais', formatarNumero(faltadas, 0))}
-          ${criarMetrica('Aulas dadas', formatarNumero(dadas, 0))}
-          ${criarMetrica('Frequência de faltas', `${formatarNumero(porcentagemAtual)}%`, true)}
-          ${criarMetrica('Limite permitido', `${formatarNumero(maxFaltas)}%`)}
-        </div>
-        ${criarBarra(usoDoLimite, `${formatarNumero(usoDoLimite, 0)}% do limite de faltas utilizado`)}
-    `
-    if (limiteUltrapassado) {
-      conteudo += `
-        <p class="resultado-texto">
-          A porcentagem atual está acima do limite. Não há margem para novas faltas.
-        </p>
-      `
-    } else if (porcentagemAtual === maxFaltas) {
-      conteudo += `
-        <p class="resultado-texto">
-          Você atingiu o limite de <strong>${formatarNumero(maxFaltas)}%</strong>.
-          Não há margem para novas faltas sem ultrapassá-lo.
-        </p>
-      `
-    } else {
-      const faltasPossiveis = calcularFaltasPossiveis(faltadas, dadas, limite)
-      conteudo += `
-        <div class="margem">
-          <span class="margem-rotulo">Margem para novas faltas</span>
-          <strong class="margem-valor">${formatarQuantidade(faltasPossiveis, 'aula')}</strong>
-          <small>considerando as aulas já dadas</small>
-        </div>
-      `
-    }
-    conteudo += '</section>'
-  }
-
-  /*
-   * MODO 2:
-   * Aulas totais informadas.
-   */
-  if (Number.isFinite(totais)) {
-    const maximoDeFaltas = calcularMaximoDeFaltas(totais, limite)
-    const faltasRestantes = calcularFaltasRestantes(faltadas, totais, limite)
-    const aulasRestantes = Number.isFinite(dadas) ? totais - dadas : null
-    const usoDasFaltas = calcularUsoDoLimite(faltadas, maximoDeFaltas)
-    const tomTotais = definirTom(faltadas, maximoDeFaltas)
-    conteudo += `
-      <section class="quadro quadro-${tomTotais}">
-        <h3 class="quadro-titulo">Considerando as aulas totais</h3>
-        <div class="metricas">
-          ${criarMetrica('Aulas totais', formatarNumero(totais, 0))}
-          ${criarMetrica('Máximo de faltas', formatarNumero(maximoDeFaltas, 0))}
-          ${criarMetrica('Faltas restantes', formatarNumero(faltasRestantes, 0), true)}
-          ${Number.isFinite(aulasRestantes) ? criarMetrica('Aulas restantes', formatarNumero(aulasRestantes, 0)) : ''}
-        </div>
-        ${criarBarra(usoDasFaltas, `${formatarNumero(faltadas, 0)} de ${formatarNumero(maximoDeFaltas, 0)} faltas permitidas utilizadas`)}
-    `
-    if (Number.isFinite(aulasRestantes)) {
-      let mensagemAulasRestantes
-      switch (aulasRestantes) {
-        case 0:
-          mensagemAulasRestantes =
-            'Não há aulas restantes previstas para a disciplina.'
-          break
-        case 1:
-          mensagemAulasRestantes =
-            'Ainda há uma aula prevista para a disciplina.'
-          break
-        default:
-          mensagemAulasRestantes = `Ainda há ${formatarQuantidade(aulasRestantes, 'aula')} previstas para a disciplina.`
-      }
-      conteudo += `
-        <p class="resultado-texto mb-0">
-          ${mensagemAulasRestantes}
-        </p>
-      `
-    }
-    conteudo += '</section>'
-  }
-
-  /*
-   * Define o tipo visual do resultado.
-   */
-  let tipo = 'sucesso'
-  let titulo = 'Resultado completo'
-  if (limiteUltrapassado) {
-    tipo = 'erro'
-    titulo = 'Limite ultrapassado'
-  } else if (porcentagemAtual !== null && porcentagemAtual >= maxFaltas) {
-    tipo = 'aviso'
-    titulo = 'Limite atingido'
-  }
-  mostrarResultado(tipo, titulo, conteudo)
+  mostrarResultado(dados)
 })
 
-;[faltadasInput, dadasInput, totaisInput, maxFaltasInput].forEach((campo) => {
+campos.forEach((campo) => {
   campo.addEventListener('input', () => {
     if (formulario.classList.contains('was-validated')) {
-      const faltadas = Number(faltadasInput.value)
-      const dadas = dadasInput.value ? Number(dadasInput.value) : null
-      const totais = totaisInput.value ? Number(totaisInput.value) : null
-      const maxFaltas = Number(maxFaltasInput.value)
-      aplicarValidacao(validarDados(faltadas, dadas, totais, maxFaltas))
+      aplicarValidacao(validarDados(lerDados()))
     }
   })
 })
