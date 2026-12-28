@@ -5,6 +5,8 @@ dadas e/ou das aulas totais.
 
 [Acesse a calculadora](https://davi-furtado.github.io/faltometro/)
 
+![Faltômetro com 8 faltas em 40 aulas dadas e 80 aulas totais, e o resultado: dentro do limite](docs/faltometro.png)
+
 Não é preciso escolher um "modo": o resultado se adapta às informações preenchidas.
 
 ## Funcionalidades
@@ -18,6 +20,41 @@ Não é preciso escolher um "modo": o resultado se adapta às informações pree
 * Botão de informação, no canto da página, que abre um modal com todas as fórmulas e exemplos.
 * Validação com a mensagem de erro no próprio campo.
 * Interface responsiva, em modo escuro, no estilo Material Design 3.
+
+## Tecnologias
+
+* HTML5, CSS3 e JavaScript, sem etapa de build
+* [Bootstrap](https://getbootstrap.com/): grid, estilos de base e modal
+* [Roboto](https://fontsource.org/fonts/roboto), distribuída pelo Fontsource
+* [Biome](https://biomejs.dev/): formatação e lint
+
+O visual Material Design 3 é feito com CSS próprio, em `css/style.css`. O Bootstrap e a fonte são
+servidos pelo próprio site, sem CDN.
+
+## Como executar
+
+É necessário ter o [Node.js](https://nodejs.org/) instalado. O deploy usa a versão 22.
+
+```bash
+git clone https://github.com/davi-furtado/faltometro.git
+cd faltometro
+npm ci
+npm run prepare-assets
+```
+
+Depois, abra `index.html` no navegador ou use o Live Server do VS Code.
+
+A pasta `src/` não vai para o repositório. Sem os dois comandos `npm`, a página abre sem o
+Bootstrap e sem a fonte, e o modal não funciona.
+
+### Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run prepare-assets` | Copia o Bootstrap e a Roboto de `node_modules` para `src/` |
+| `npm run format` | Formata o código |
+| `npm run lint` | Procura problemas no código |
+| `npm run check` | Verifica formatação e lint juntos |
 
 ## Como usar
 
@@ -208,16 +245,6 @@ O sistema impede:
 * aulas dadas maiores que as aulas totais;
 * limite menor que 0%, maior que 100% ou com mais de duas casas decimais.
 
-## Tecnologias
-
-* HTML5, CSS3 e JavaScript, sem etapa de build
-* [Bootstrap](https://getbootstrap.com/): grid, estilos de base e modal
-* [Roboto](https://fontsource.org/fonts/roboto), distribuída pelo Fontsource
-* [Biome](https://biomejs.dev/): formatação e lint
-
-O visual Material Design 3 é feito com CSS próprio, em `css/style.css`. O Bootstrap e a fonte são
-servidos pelo próprio site, sem CDN.
-
 ## Estrutura
 
 ```text
@@ -227,6 +254,8 @@ faltometro/
 │       └── deploy-pages.yml    # Publicação no GitHub Pages
 ├── css/
 │   └── style.css               # Tema e componentes
+├── docs/
+│   └── faltometro.png          # Imagem deste README
 ├── js/
 │   └── script.js               # Cálculos, validação e apresentação
 ├── scripts/
@@ -248,32 +277,7 @@ faltometro/
 └── README.md
 ```
 
-## Como executar
-
-É necessário ter o [Node.js](https://nodejs.org/) instalado. O deploy usa a versão 22.
-
-```bash
-git clone https://github.com/davi-furtado/faltometro.git
-cd faltometro
-npm ci
-npm run prepare-assets
-```
-
-Depois, abra `index.html` no navegador ou use o Live Server do VS Code.
-
-A pasta `src/` não vai para o repositório. Sem os dois comandos `npm`, a página abre sem o
-Bootstrap e sem a fonte, e o modal não funciona.
-
-### Scripts
-
-| Comando | O que faz |
-| --- | --- |
-| `npm run prepare-assets` | Copia o Bootstrap e a Roboto de `node_modules` para `src/` |
-| `npm run format` | Formata o código |
-| `npm run lint` | Procura problemas no código |
-| `npm run check` | Verifica formatação e lint juntos |
-
-## Deploy
+## Publicação
 
 A cada push na branch `main`, o GitHub Actions executa `npm ci` e `npm run prepare-assets` e
 publica o site no GitHub Pages. O workflow também pode ser iniciado manualmente.
