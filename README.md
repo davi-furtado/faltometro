@@ -296,6 +296,7 @@ servidos pelo próprio site, sem CDN.
 faltometro/
 ├── .github/
 │   └── workflows/
+│       ├── ci.yml              # Confere código e formatação
 │       └── deploy-pages.yml    # Publicação no GitHub Pages
 ├── css/
 │   └── style.css               # Tema e componentes
