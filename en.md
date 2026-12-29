@@ -53,6 +53,17 @@ npm run prepare-assets
 
 Then open `index.html` in the browser or use Live Server in VS Code. The `src/` folder is not in the repository: without both `npm` commands, the page opens without Bootstrap and the font, and the modal does not work.
 
+### With Docker
+
+Instead of the steps above, with [Docker](https://docs.docker.com/get-started/get-docker/) installed, run this in the project folder:
+
+```bash
+docker build -t faltometro .
+docker run --rm -p 8080:8080 faltometro
+```
+
+Open `http://localhost:8080/`.
+
 ## Usage
 
 | Field | Required | Description |
