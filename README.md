@@ -1,13 +1,41 @@
+<div align="center">
+
 # Faltômetro
+
+_Descubra quantas aulas ainda dá para faltar._
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-663399?style=for-the-badge&logo=css&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green?style=for-the-badge)](LICENSE)
+
+🇧🇷 Português | [🇺🇸 English](en.md)
+
+[Acessar a calculadora](https://davi-furtado.github.io/faltometro/)
+
+</div>
+
+## Sobre
 
 Calculadora web que mostra quantas aulas ainda dá para faltar, a partir das faltas, das aulas
 dadas e/ou das aulas totais.
 
-[Acesse a calculadora](https://davi-furtado.github.io/faltometro/)
-
 ![Faltômetro com 8 faltas em 40 aulas dadas e 80 aulas totais, e o resultado: dentro do limite](docs/faltometro.png)
 
 Não é preciso escolher um "modo": o resultado se adapta às informações preenchidas.
+
+O projeto foi feito para praticar:
+
+* HTML semântico;
+* CSS responsivo;
+* JavaScript;
+* manipulação do DOM;
+* eventos de formulário;
+* validação de dados;
+* funções;
+* separação entre lógica e interface;
+* resolução de problemas matemáticos com programação.
 
 ## Funcionalidades
 
@@ -21,19 +49,13 @@ Não é preciso escolher um "modo": o resultado se adapta às informações pree
 * Validação com a mensagem de erro no próprio campo.
 * Interface responsiva, em modo escuro, no estilo Material Design 3.
 
-## Tecnologias
+## Instalação
 
-* HTML5, CSS3 e JavaScript, sem etapa de build
-* [Bootstrap](https://getbootstrap.com/): grid, estilos de base e modal
-* [Roboto](https://fontsource.org/fonts/roboto), distribuída pelo Fontsource
-* [Biome](https://biomejs.dev/): formatação e lint
+### Requisitos
 
-O visual Material Design 3 é feito com CSS próprio, em `css/style.css`. O Bootstrap e a fonte são
-servidos pelo próprio site, sem CDN.
+- [Node.js](https://nodejs.org/) (o deploy usa a versão 22)
 
-## Como executar
-
-É necessário ter o [Node.js](https://nodejs.org/) instalado. O deploy usa a versão 22.
+### Passo a passo
 
 ```bash
 git clone https://github.com/davi-furtado/faltometro.git
@@ -46,15 +68,6 @@ Depois, abra `index.html` no navegador ou use o Live Server do VS Code.
 
 A pasta `src/` não vai para o repositório. Sem os dois comandos `npm`, a página abre sem o
 Bootstrap e sem a fonte, e o modal não funciona.
-
-### Scripts
-
-| Comando | O que faz |
-| --- | --- |
-| `npm run prepare-assets` | Copia o Bootstrap e a Roboto de `node_modules` para `src/` |
-| `npm run format` | Formata o código |
-| `npm run lint` | Procura problemas no código |
-| `npm run check` | Verifica formatação e lint juntos |
 
 ## Como usar
 
@@ -245,7 +258,28 @@ O sistema impede:
 * aulas dadas maiores que as aulas totais;
 * limite menor que 0%, maior que 100% ou com mais de duas casas decimais.
 
-## Estrutura
+## Desenvolvimento
+
+### Tecnologias
+
+* HTML5, CSS3 e JavaScript, sem etapa de build
+* [Bootstrap](https://getbootstrap.com/): grid, estilos de base e modal
+* [Roboto](https://fontsource.org/fonts/roboto), distribuída pelo Fontsource
+* [Biome](https://biomejs.dev/): formatação e lint
+
+O visual Material Design 3 é feito com CSS próprio, em `css/style.css`. O Bootstrap e a fonte são
+servidos pelo próprio site, sem CDN.
+
+### Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run prepare-assets` | Copia o Bootstrap e a Roboto de `node_modules` para `src/` |
+| `npm run format` | Formata o código |
+| `npm run lint` | Procura problemas no código |
+| `npm run check` | Verifica formatação e lint juntos |
+
+### Estrutura
 
 ```text
 faltometro/
@@ -274,29 +308,35 @@ faltometro/
 ├── LICENSE
 ├── package-lock.json
 ├── package.json
-└── README.md
+├── README.md
+└── en.md                       # Este README em inglês
 ```
 
-## Publicação
+### Publicação
 
 A cada push na branch `main`, o GitHub Actions executa `npm ci` e `npm run prepare-assets` e
 publica o site no GitHub Pages. O workflow também pode ser iniciado manualmente.
 
-## Objetivo
+## Histórico de versões
 
-Projeto desenvolvido para praticar:
+Ainda não há versões publicadas. Todas as mudanças estão no [histórico de commits](https://github.com/davi-furtado/faltometro/commits/main).
 
-* HTML semântico;
-* CSS responsivo;
-* JavaScript;
-* manipulação do DOM;
-* eventos de formulário;
-* validação de dados;
-* funções;
-* separação entre lógica e interface;
-* resolução de problemas matemáticos com programação.
+## Como contribuir
+
+Encontrou um erro ou tem uma ideia? Abra uma [issue](https://github.com/davi-furtado/faltometro/issues). Para enviar uma mudança:
+
+1. Faça um [fork](https://github.com/davi-furtado/faltometro/fork) do repositório.
+2. Crie um branch: `git checkout -b minha-mudanca`.
+3. Faça o commit: `git commit -m "Descreva a mudança"`.
+4. Envie o branch: `git push origin minha-mudanca`.
+5. Abra um pull request.
+
+Antes de enviar, rode `npm run check`.
+
+## Autores
+
+- [Davi Reis Furtado](https://github.com/davi-furtado)
 
 ## Licença
 
-Este projeto está disponível sob a licença MIT.
-Acesse o arquivo [LICENSE](LICENSE) para mais informações.
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
