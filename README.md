@@ -313,6 +313,7 @@ faltometro/
 │   └── copy-assets.js        # copia as dependências para src/ (fora do Git)
 ├── .dockerignore
 ├── .editorconfig
+├── .gitattributes
 ├── .gitignore
 ├── biome.json
 ├── Dockerfile                # imagem Docker
