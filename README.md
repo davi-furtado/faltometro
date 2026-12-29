@@ -69,6 +69,17 @@ Depois, abra `index.html` no navegador ou use o Live Server do VS Code.
 A pasta `src/` não vai para o repositório. Sem os dois comandos `npm`, a página abre sem o
 Bootstrap e sem a fonte, e o modal não funciona.
 
+### Com Docker
+
+Em vez dos passos acima, com o [Docker](https://docs.docker.com/get-started/get-docker/) instalado, rode na pasta do projeto:
+
+```bash
+docker build -t faltometro .
+docker run --rm -p 8080:8080 faltometro
+```
+
+Abra `http://localhost:8080/`.
+
 ## Como usar
 
 | Campo | Preenchimento | Descrição |
@@ -307,6 +318,7 @@ faltometro/
 ├── index.html                  # Página e modal das fórmulas
 ├── LICENSE
 ├── package-lock.json
+├── Dockerfile
 ├── package.json
 ├── README.md
 └── en.md                       # Este README em inglês
