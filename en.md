@@ -135,6 +135,7 @@ faltometro/
 │   └── copy-assets.js        # copies the dependencies to src/ (not in Git)
 ├── .dockerignore
 ├── .editorconfig
+├── .gitattributes
 ├── .gitignore
 ├── biome.json
 ├── Dockerfile                # Docker image
