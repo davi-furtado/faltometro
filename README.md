@@ -75,10 +75,10 @@ Em vez dos passos acima, com o [Docker](https://docs.docker.com/get-started/get-
 
 ```bash
 docker build -t faltometro .
-docker run --rm -p 8080:8080 faltometro
+docker run --rm -p 80:8080 faltometro
 ```
 
-Abra `http://localhost:8080/`.
+Abra `http://localhost/`. Se a porta 80 estiver ocupada, troque `80:8080` por `8080:8080` e abra na porta 8080.
 
 ## Como usar
 
