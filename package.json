@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "prepare-assets": "node scripts/copy-assets.js",
+    "predev": "npm run prepare-assets",
+    "dev": "serve --listen 80 .",
     "format": "biome format --write .",
     "lint": "biome lint .",
     "check": "biome check ."
@@ -14,6 +16,7 @@
     "bootstrap": "^5.3.8"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.14"
+    "@biomejs/biome": "2.5.14",
+    "serve": "^14.2.8"
   }
 }

@@ -48,10 +48,12 @@ There is no "mode" to choose: the result adapts to the fields you fill in. The p
 git clone https://github.com/davi-furtado/faltometro.git
 cd faltometro
 npm ci
-npm run prepare-assets
+npm run dev
 ```
 
-Then open `index.html` in the browser or use Live Server in VS Code. The `src/` folder is not in the repository: without both `npm` commands, the page opens without Bootstrap and the font, and the modal does not work.
+Open `http://localhost`, or `http://PC-IP` on a phone on the same network. If port 80 is busy or blocked, run `npx serve --listen 4321 .`. Use the server instead of opening the file: links without `.html` do not work when the file is opened directly in the browser.
+
+The `src/` folder is not in the repository: `npm run dev` creates it. Without it, the page opens without Bootstrap and the font, and the modal does not work.
 
 ### With Docker
 
@@ -103,6 +105,7 @@ Reaching the limit exactly still counts as being within it. The possible statuse
 
 | Command | What it does |
 | --- | --- |
+| `npm run dev` | Prepares `src/` and serves the site on port 80, without `.html` in the URLs |
 | `npm run prepare-assets` | Copies Bootstrap and Roboto from `node_modules` to `src/` |
 | `npm run format` | Formats the code |
 | `npm run lint` | Looks for problems in the code |
@@ -138,6 +141,7 @@ faltometro/
 ├── en.md
 ├── index.html                # page and formulas modal
 ├── LICENSE
+├── nginx.conf                # server of the Docker image
 ├── package-lock.json
 ├── package.json
 └── README.md                 # this README in Portuguese

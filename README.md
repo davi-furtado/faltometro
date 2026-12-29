@@ -61,12 +61,14 @@ O projeto foi feito para praticar:
 git clone https://github.com/davi-furtado/faltometro.git
 cd faltometro
 npm ci
-npm run prepare-assets
+npm run dev
 ```
 
-Depois, abra `index.html` no navegador ou use o Live Server do VS Code.
+Abra `http://localhost`, ou `http://IP-DO-PC` no celular ligado à mesma rede. Se a porta 80
+estiver ocupada ou bloqueada, rode `npx serve --listen 4321 .`. Use o servidor em vez de abrir o arquivo: links sem `.html` não
+funcionam com o arquivo aberto direto no navegador.
 
-A pasta `src/` não vai para o repositório. Sem os dois comandos `npm`, a página abre sem o
+A pasta `src/` não vai para o repositório: o `npm run dev` a cria. Sem ela, a página abre sem o
 Bootstrap e sem a fonte, e o modal não funciona.
 
 ### Com Docker
@@ -285,6 +287,7 @@ servidos pelo próprio site, sem CDN.
 
 | Comando | O que faz |
 | --- | --- |
+| `npm run dev` | Prepara `src/` e abre o site na porta 80, sem `.html` nos endereços |
 | `npm run prepare-assets` | Copia o Bootstrap e a Roboto de `node_modules` para `src/` |
 | `npm run format` | Formata o código |
 | `npm run lint` | Procura problemas no código |
@@ -316,6 +319,7 @@ faltometro/
 ├── en.md                     # este README em inglês
 ├── index.html                # página e modal das fórmulas
 ├── LICENSE
+├── nginx.conf                # servidor da imagem Docker
 ├── package-lock.json
 ├── package.json
 └── README.md

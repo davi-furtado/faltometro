@@ -7,6 +7,7 @@ COPY scripts ./scripts
 RUN npm run prepare-assets
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 WORKDIR /usr/share/nginx/html
 COPY index.html ./
 COPY css ./css
