@@ -112,6 +112,37 @@ Reaching the limit exactly still counts as being within it. The possible statuse
 
 On every push to `main`, GitHub Actions runs `npm ci` and `npm run prepare-assets` and publishes the site to GitHub Pages. The workflow can also be started manually.
 
+### Structure
+
+Generated with [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n`); the comments were added by hand:
+
+```text
+faltometro/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml            # checks the code on every push and pull request
+│       └── deploy-pages.yml  # publishes to GitHub Pages
+├── css/
+│   └── style.css             # theme and components
+├── docs/
+│   └── faltometro.png        # image of this README
+├── js/
+│   └── script.js             # calculations, validation and display
+├── scripts/
+│   └── copy-assets.js        # copies the dependencies to src/ (not in Git)
+├── .dockerignore
+├── .editorconfig
+├── .gitignore
+├── biome.json
+├── Dockerfile                # Docker image
+├── en.md
+├── index.html                # page and formulas modal
+├── LICENSE
+├── package-lock.json
+├── package.json
+└── README.md                 # this README in Portuguese
+```
+
 ## Release history
 
 There are no published releases yet. Every change is in the [commit history](https://github.com/davi-furtado/faltometro/commits/main).

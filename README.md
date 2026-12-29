@@ -292,37 +292,33 @@ servidos pelo próprio site, sem CDN.
 
 ### Estrutura
 
+Gerada com o [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n`); os comentários foram acrescentados à mão:
+
 ```text
 faltometro/
 ├── .github/
 │   └── workflows/
-│       ├── ci.yml              # Confere código e formatação
-│       └── deploy-pages.yml    # Publicação no GitHub Pages
+│       ├── ci.yml            # confere o código a cada push e pull request
+│       └── deploy-pages.yml  # publicação no GitHub Pages
 ├── css/
-│   └── style.css               # Tema e componentes
+│   └── style.css             # tema e componentes
 ├── docs/
-│   └── faltometro.png          # Imagem deste README
+│   └── faltometro.png        # imagem deste README
 ├── js/
-│   └── script.js               # Cálculos, validação e apresentação
+│   └── script.js             # cálculos, validação e apresentação
 ├── scripts/
-│   └── copy-assets.js          # Copia as dependências para src/
-├── src/                        # Gerado por prepare-assets, fora do Git
-│   ├── css/
-│   │   └── bootstrap.min.css
-│   ├── fonts/
-│   │   └── roboto-latin-wght-normal.woff2
-│   └── js/
-│       └── bootstrap.bundle.min.js
+│   └── copy-assets.js        # copia as dependências para src/ (fora do Git)
+├── .dockerignore
 ├── .editorconfig
 ├── .gitignore
 ├── biome.json
-├── index.html                  # Página e modal das fórmulas
+├── Dockerfile                # imagem Docker
+├── en.md                     # este README em inglês
+├── index.html                # página e modal das fórmulas
 ├── LICENSE
 ├── package-lock.json
-├── Dockerfile
 ├── package.json
-├── README.md
-└── en.md                       # Este README em inglês
+└── README.md
 ```
 
 ### Publicação
