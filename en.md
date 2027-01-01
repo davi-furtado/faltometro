@@ -4,11 +4,10 @@
 
 _Find out how many classes you can still miss._
 
-<img src="docs/icons/html5.svg" width="48" height="48" alt="HTML5" title="HTML5" />
-<img src="docs/icons/css3.svg" width="48" height="48" alt="CSS" title="CSS" />
-<img src="docs/icons/javascript.svg" width="48" height="48" alt="JavaScript" title="JavaScript" />
-<img src="docs/icons/bootstrap.svg" width="48" height="48" alt="Bootstrap" title="Bootstrap" />
-
+![HTML5](docs/icons/html5.svg)
+![CSS](docs/icons/css3.svg)
+![JavaScript](docs/icons/javascript.svg)
+![Bootstrap](docs/icons/bootstrap.svg)
 [![License MIT](docs/icons/license-mit.svg)](LICENSE)
 
 [🇧🇷 Português](README.md) | 🇺🇸 English
